@@ -1,0 +1,21 @@
+# Prometheus rules for Tempo (distributed tracing)
+groups:
+  - name: tempo
+    rules:
+      - alert: TempoNotHealthy
+        expr: tempo_instance_build_info == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Tempo instance is not reporting"
+          description: "Tempo has been unreachable for 2 minutes."
+
+      - alert: TempoIngesterNotFlushing
+        expr: tempo_ingester_blocks_flushed_total == 0
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Tempo ingester is not flushing blocks"
+          description: "No blocks have been flushed in the last 10 minutes. This can lead to data loss."
